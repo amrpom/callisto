@@ -1,4 +1,3 @@
-// Controllers/HealthController.cs
 using IdentityApp.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
