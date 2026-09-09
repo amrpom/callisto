@@ -1,4 +1,4 @@
-using IdentityApp.Data;
+using Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

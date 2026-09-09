@@ -1,7 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using IdentityApp.Data;
+using Data;
 using Microsoft.IdentityModel.Tokens;
 
 public class TokenService
@@ -40,6 +40,12 @@ public class TokenService
     {
         var bytes = new byte[64];
         System.Security.Cryptography.RandomNumberGenerator.Fill(bytes);
+        return Convert.ToBase64String(bytes);
+    }
+
+    public string HashToken(string token)
+    {
+        var bytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token));
         return Convert.ToBase64String(bytes);
     }
 }
