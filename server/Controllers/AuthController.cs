@@ -40,13 +40,24 @@ public class AuthController : ControllerBase
 
         var tokens = await IssueTokensAsync(user);
 
+        Response.Cookies.Append("refreshToken", tokens.RefreshToken, new CookieOptions
+        {
+            HttpOnly = true, // stops js from reading it
+            Secure = false, // TODO: flip to true on deploy
+            SameSite = SameSiteMode.Lax,
+            Expires = DateTimeOffset.UtcNow.AddDays(14)
+        });
+
         return Ok(tokens);
     }
 
     [HttpPost("refresh")]
-    public async Task<IActionResult> Refresh(RefreshRequest request)
+    public async Task<IActionResult> Refresh()
     {
-        var hash = _tokenService.HashToken(request.RefreshToken);
+        var refreshToken = Request.Cookies["refreshToken"];
+        if (refreshToken is null) return Unauthorized();
+
+        var hash = _tokenService.HashToken(refreshToken);
         var stored = await _db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hash);
         if (stored is null || !stored.IsActive) return Unauthorized(new { message = "Invalid or expired refresh token."});
 
