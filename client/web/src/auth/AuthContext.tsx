@@ -4,6 +4,7 @@ import { apiFetch, setAccessToken, decodeAccessToken } from "../api/client";
 interface AuthContextType {
     user: string | null; // email
     login: (email: string, password: string) => Promise<void>;
+    register: (email: string, password: string) => Promise<void>;
     logout: () => void;
     loading: boolean;
 }
@@ -42,6 +43,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(claims.email);
     }
 
+    async function register(email: string, password: string) {
+        const res = await apiFetch("/auth/register", {
+            method: "POST",
+            body: JSON.stringify({ email, password })
+        });
+        if (!res.ok) {
+            const data = await res.json();
+            throw new Error(data.message ?? "Registration failed.");
+        }
+
+        await login(email, password);
+    }
+
     async function logout() {
         apiFetch("/auth/logout", { method: "POST"});
         setAccessToken(null);
@@ -49,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     return (
-        <AuthContext.Provider value={{ user, login, logout, loading }}>
+        <AuthContext.Provider value={{ user, login, register, logout, loading }}>
             {children}
         </AuthContext.Provider>
     );

@@ -27,7 +27,11 @@ public class AuthController : ControllerBase
         var user = new AppUser { UserName = request.Email, Email = request.Email };
         var result = await _userManager.CreateAsync(user, request.Password);
 
-        if (!result.Succeeded) return BadRequest(result.Errors);
+        if (!result.Succeeded)
+        {
+            var message = string.Join(" ", result.Errors.Select(e => e.Description));
+            return BadRequest(new { message });
+        };
 
         return Ok(new { userId = user.Id });
     }
